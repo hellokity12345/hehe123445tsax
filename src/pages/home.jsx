@@ -109,6 +109,8 @@ const Home = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+
+
     const validateEmail = (email) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
@@ -515,38 +517,101 @@ const Home = () => {
                                     <p className='text-base sm:text-base'>
                                         {texts.birthday} <span className='text-red-500'>*</span>
                                     </p>
-                                    
+
+                                    <div className={`grid grid-cols-3 gap-3 sm:hidden ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}>
+                                        <div className='relative'>
+                                            <select
+                                                name='birthday-day'
+                                                value={birthdayParts.day}
+                                                onChange={(e) => handleBirthdayPartChange('day', e.target.value)}
+                                                className={`w-full rounded-[12px] border px-4 py-2 pr-10 text-[15px] font-semibold text-[#111827] bg-white shadow-sm focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
+                                            >
+                                                <option value='' disabled hidden style={{ display: 'none' }}>日</option>
+                                                {Array.from({ length: getDaysInMonth(birthdayParts.year, birthdayParts.month) }, (_, index) => {
+                                                    const day = String(index + 1).padStart(2, '0');
+                                                    return (
+                                                        <option key={day} value={day}>
+                                                            {day}
+                                                        </option>
+                                                    );
+                                                })}
+                                            </select>
+                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#111827]'>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
+                                            </span>
+                                        </div>
+                                        <div className='relative'>
+                                            <select
+                                                name='birthday-month'
+                                                value={birthdayParts.month}
+                                                onChange={(e) => handleBirthdayPartChange('month', e.target.value)}
+                                                className={`w-full rounded-[12px] border px-4 py-2 pr-10 text-[15px] font-semibold text-[#111827] bg-white shadow-sm focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
+                                            >
+                                                <option value='' disabled hidden style={{ display: 'none' }}>月</option>
+                                                {monthNames.map((month) => (
+                                                    <option key={month} value={month}>
+                                                        {month}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#111827]'>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
+                                            </span>
+                                        </div>
+                                        <div className='relative'>
+                                            <select
+                                                name='birthday-year'
+                                                value={birthdayParts.year}
+                                                onChange={(e) => handleBirthdayPartChange('year', e.target.value)}
+                                                className={`w-full rounded-[12px] border px-4 py-2 pr-10 text-[15px] font-semibold text-[#111827] bg-white shadow-sm focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
+                                            >
+                                                <option value='' disabled hidden style={{ display: 'none' }}>年</option>
+                                                {years.map((year) => (
+                                                    <option key={year} value={year}>
+                                                        {year}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#111827]'>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
+                                            </span>
+                                        </div>
+                                    </div>
+
                                     <div
                                         ref={birthdayDropdownRef}
-                                        className={`grid grid-cols-3 gap-3 ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}
+                                        className={`hidden sm:grid grid-cols-3 gap-3 ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}
                                     >
                                         <div className='relative'>
                                             <button
                                                 type='button'
                                                 onClick={() => setOpenDropdown((prev) => (prev === 'day' ? null : 'day'))}
-                                                className={`w-full rounded-[16px] border px-4 py-3 pr-10 text-base font-medium text-left text-[#1d1f23] bg-white shadow-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#cbd5e1]'}`}
+                                                className={`flex w-full items-center justify-between rounded-[12px] border px-4 py-2 text-[15px] font-semibold text-left text-[#111827] bg-white shadow-sm transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
                                             >
-                                                {birthdayParts.day || 'Day'}
+                                                <span className={`${birthdayParts.day ? 'text-[#111827]' : 'text-[#6b7280]'}`}>
+                                                    {birthdayParts.day || '日'}
+                                                </span>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px] text-[#111827]' />
                                             </button>
-                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#1d1f23]'>
-                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
-                                            </span>
                                             {openDropdown === 'day' && (
-                                                <div className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-auto touch-pan-y overscroll-contain rounded-[20px] border border-[#d9dee7] bg-white shadow-xl'>
+                                                <div
+                                                    className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-y-auto rounded-[16px] border border-[#e5e7eb] bg-white shadow-xl'
+                                                >
                                                     {Array.from({ length: getDaysInMonth(birthdayParts.year, birthdayParts.month) }, (_, index) => {
                                                         const day = String(index + 1).padStart(2, '0');
                                                         return (
-                                                            <button
+                                                            <div
                                                                 key={day}
-                                                                type='button'
+                                                                role='button'
+                                                                tabIndex={0}
                                                                 onClick={() => {
                                                                     handleBirthdayPartChange('day', day);
                                                                     setOpenDropdown(null);
                                                                 }}
-                                                                className='flex w-full px-4 py-2 text-left text-base hover:bg-[#f5f7fa]'
+                                                                className='flex w-full items-center px-4 py-2 text-[15px] text-[#111827] hover:bg-[#f3f4f6] cursor-pointer select-none'
                                                             >
                                                                 {day}
-                                                            </button>
+                                                            </div>
                                                         );
                                                     })}
                                                 </div>
@@ -556,27 +621,30 @@ const Home = () => {
                                             <button
                                                 type='button'
                                                 onClick={() => setOpenDropdown((prev) => (prev === 'month' ? null : 'month'))}
-                                                className={`w-full rounded-[16px] border px-4 py-3 pr-10 text-base font-medium text-left text-[#1d1f23] bg-white shadow-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#cbd5e1]'}`}
+                                                className={`flex w-full items-center justify-between rounded-[12px] border px-4 py-2 text-[15px] font-semibold text-left text-[#111827] bg-white shadow-sm transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
                                             >
-                                                {birthdayParts.month || 'Month'}
+                                                <span className={`${birthdayParts.month ? 'text-[#111827]' : 'text-[#6b7280]'}`}>
+                                                    {birthdayParts.month || '月'}
+                                                </span>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px] text-[#111827]' />
                                             </button>
-                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#1d1f23]'>
-                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
-                                            </span>
                                             {openDropdown === 'month' && (
-                                                <div className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-auto touch-pan-y overscroll-contain rounded-[20px] border border-[#d9dee7] bg-white shadow-xl'>
+                                                <div
+                                                    className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-y-auto rounded-[16px] border border-[#e5e7eb] bg-white shadow-xl'
+                                                >
                                                     {monthNames.map((month) => (
-                                                        <button
+                                                        <div
                                                             key={month}
-                                                            type='button'
+                                                            role='button'
+                                                            tabIndex={0}
                                                             onClick={() => {
                                                                 handleBirthdayPartChange('month', month);
                                                                 setOpenDropdown(null);
                                                             }}
-                                                            className='flex w-full px-4 py-2 text-left text-base hover:bg-[#f5f7fa]'
+                                                            className='flex w-full items-center px-4 py-2 text-[15px] text-[#111827] hover:bg-[#f3f4f6] cursor-pointer select-none'
                                                         >
                                                             {month}
-                                                        </button>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             )}
@@ -585,27 +653,30 @@ const Home = () => {
                                             <button
                                                 type='button'
                                                 onClick={() => setOpenDropdown((prev) => (prev === 'year' ? null : 'year'))}
-                                                className={`w-full rounded-[16px] border px-4 py-3 pr-10 text-base font-medium text-left text-[#1d1f23] bg-white shadow-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#cbd5e1]'}`}
+                                                className={`flex w-full items-center justify-between rounded-[12px] border px-4 py-2 text-[15px] font-semibold text-left text-[#111827] bg-white shadow-sm transition ${errors.birthday ? 'border-[#dc3545]' : 'border-[#d1d5db]'}`}
                                             >
-                                                {birthdayParts.year || 'Year'}
+                                                <span className={`${birthdayParts.year ? 'text-[#111827]' : 'text-[#6b7280]'}`}>
+                                                    {birthdayParts.year || '年'}
+                                                </span>
+                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px] text-[#111827]' />
                                             </button>
-                                            <span className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#1d1f23]'>
-                                                <FontAwesomeIcon icon={faChevronDown} className='text-[14px]' />
-                                            </span>
                                             {openDropdown === 'year' && (
-                                                <div className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-auto touch-pan-y overscroll-contain rounded-[20px] border border-[#d9dee7] bg-white shadow-xl'>
+                                                <div
+                                                    className='absolute bottom-full z-20 mb-2 w-full max-h-96 overflow-y-auto rounded-[16px] border border-[#e5e7eb] bg-white shadow-xl'
+                                                >
                                                     {years.map((year) => (
-                                                        <button
+                                                        <div
                                                             key={year}
-                                                            type='button'
+                                                            role='button'
+                                                            tabIndex={0}
                                                             onClick={() => {
                                                                 handleBirthdayPartChange('year', year);
                                                                 setOpenDropdown(null);
                                                             }}
-                                                            className='flex w-full px-4 py-2 text-left text-base hover:bg-[#f5f7fa]'
+                                                            className='flex w-full items-center px-4 py-2 text-[15px] text-[#111827] hover:bg-[#f3f4f6] cursor-pointer select-none'
                                                         >
                                                             {year}
-                                                        </button>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             )}
